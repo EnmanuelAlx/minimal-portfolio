@@ -1,7 +1,6 @@
 ---
-
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
-import type { Basics } from '@/content/config';
+import type { Basics } from '@/content.config';
 import { Image } from 'astro:assets';
 
 import GitHub from '@icons/GitHub.astro';
@@ -31,6 +30,8 @@ const printInfo = [email, linkedInfo?.url, githubInfo?.url]
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const redirectURL = lang === 'en' ? '/es' : '/';
+const siteUrl = Astro.site ?? new URL('https://enmanuelalx.com');
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 ---
 
 <div class='container'>
@@ -43,7 +44,7 @@ const redirectURL = lang === 'en' ? '/es' : '/';
     </span>
     <footer class='print'>
       {printInfo}
-      <span id='web-url'></span>
+      <span id='web-url'>{t('hero.webVersion')} {canonicalUrl}</span>
     </footer>
     <footer class='no-print'>
       {
@@ -51,6 +52,7 @@ const redirectURL = lang === 'en' ? '/es' : '/';
           <a
             href={`mailto:${email}`}
             title={`${t('hero.sendEmail')} ${name} ${t('hero.emailFollowing')} ${email}`}
+            aria-label={`${t('hero.sendEmail')} ${name} ${t('hero.emailFollowing')} ${email}`}
             target='_blank'
             rel='noopener noreferrer'>
             <Mail />
@@ -60,10 +62,12 @@ const redirectURL = lang === 'en' ? '/es' : '/';
       {
         profiles.map(({ network, url }) => {
           const Icon = SOCIAL_ICONS[network];
+          const labelText = `${t('hero.social')} ${network} ${t('hero.socialFollowing')} ${url}`;
           return (
             <a
               href={url}
-              title={`${t('hero.social')} ${network} ${t('hero.socialFollowing')} ${url}`}
+              title={labelText}
+              aria-label={labelText}
               target='_blank'
               rel='noopener noreferrer'>
               <Icon />
@@ -71,33 +75,19 @@ const redirectURL = lang === 'en' ? '/es' : '/';
           );
         })
       }
-      <a href={redirectURL} title={t('changeLanguage')} aria-label={t('changeLanguage')}>
+      <a
+        href={redirectURL}
+        title={t('commands.language')}
+        aria-label={t('commands.language')}>
         <Language />
       </a>
       <ToggleTheme />
     </footer>
   </div>
   <figure>
-    <Image src={image} alt={name} width={110} height={110} loading="eager" />
+    <Image src={image} alt={name} width={110} height={110} loading='eager' />
   </figure>
 </div>
-
-<script>
-  import { getLangFromUrl } from '@/i18n/utils';
-
-  document.addEventListener('astro:page-load', () => {
-    const webUrl = document.getElementById('web-url');
-    const lang = getLangFromUrl(new URL(window.location.href));
-    const websiteMsg = {
-      en: 'See the web version at:',
-      es: 'Ver la versión web en:',
-    };
-
-    if (webUrl) {
-      webUrl.innerText = `${websiteMsg[lang]} ${window.location.href}`;
-    }
-  });
-</script>
 
 <style>
   #web-url {
@@ -182,7 +172,7 @@ const redirectURL = lang === 'en' ? '/es' : '/';
     height: 32px;
     width: 32px;
     border-radius: 6px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   footer a:hover {

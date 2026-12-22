@@ -1,6 +1,6 @@
 import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
-// Schema para información básica del usuario
 const basicsSchema = z.object({
   name: z.string(),
   label: z.string(),
@@ -20,7 +20,6 @@ const basicsSchema = z.object({
   ),
 });
 
-// Schema para trabajos/experiencia laboral
 const workSchema = z.object({
   name: z.string(),
   position: z.string(),
@@ -29,10 +28,8 @@ const workSchema = z.object({
   isRemote: z.boolean().optional().default(true),
 });
 
-// Schema para resumen/about
 const summarySchema = z.object({});
 
-// Schema para proyectos
 const projectSchema = z.object({
   name: z.string(),
   url: z.string().url().optional(),
@@ -41,7 +38,6 @@ const projectSchema = z.object({
   isActive: z.boolean().optional().default(false),
 });
 
-// Schema para educación
 const educationSchema = z.object({
   institution: z.string(),
   area: z.string(),
@@ -49,7 +45,6 @@ const educationSchema = z.object({
   endDate: z.string().date().nullable(),
 });
 
-// Schema para certificados
 const certificateSchema = z.object({
   name: z.string(),
   organization: z.string(),
@@ -57,17 +52,14 @@ const certificateSchema = z.object({
   url: z.string().url(),
 });
 
-// Schema para habilidades técnicas
 const skillSchema = z.object({
   name: z.string(),
 });
 
-// Schema para habilidades blandas
 const softSkillSchema = z.object({
   name: z.string(),
 });
 
-// Schema principal del CV/Resume
 const resumeSchema = z.object({
   basics: basicsSchema,
   education: z.array(educationSchema),
@@ -76,36 +68,33 @@ const resumeSchema = z.object({
   softskills: z.array(softSkillSchema),
 });
 
-// Definición de colecciones
 const summaryCollection = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '*.md', base: './src/content/summary' }),
   schema: summarySchema,
 });
 
 const workCollection = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.md', base: './src/content/works' }),
   schema: workSchema,
 });
 
 const projectCollection = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: projectSchema,
 });
 
 const resumeCollection = defineCollection({
-  type: 'data',
+  loader: glob({ pattern: '*.json', base: './src/content/cv' }),
   schema: resumeSchema,
 });
 
-// Exportar todas las colecciones
-export const collections = { 
+export const collections = {
   cv: resumeCollection,
   works: workCollection,
   summary: summaryCollection,
   projects: projectCollection,
 };
 
-// Exportar tipos TypeScript
 export type Resume = z.infer<typeof resumeSchema>;
 export type Summary = z.infer<typeof summarySchema>;
 export type Work = z.infer<typeof workSchema>;

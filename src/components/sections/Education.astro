@@ -1,6 +1,7 @@
 ---
-import type { Education } from '@/content/config';
+import type { Education } from '@/content.config';
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import { formatMonthYear, toIsoDate } from '@/utils/date';
 
 const { education } = Astro.props as { education: Education[] };
 
@@ -11,16 +12,12 @@ const t = useTranslations(lang);
 <ul>
   {
     education.map(({ startDate, endDate, institution, area }) => {
-      const startDateString = new Date(startDate).toLocaleDateString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      });
+      const startDateString = formatMonthYear(startDate, lang);
+      const startDateIso = toIsoDate(startDate);
       const endDateString = endDate
-        ? new Date(endDate).toLocaleDateString('en-US', {
-            month: 'short',
-            year: 'numeric',
-          })
+        ? formatMonthYear(endDate, lang)
         : t('currentDateString');
+      const endDateIso = endDate ? toIsoDate(endDate) : null;
       return (
         <li>
           <article>
@@ -28,12 +25,17 @@ const t = useTranslations(lang);
               <div>
                 <h3>{institution}</h3>
               </div>
-              <time>
-                {startDateString} - {endDateString}
-              </time>
+              <span class='dates'>
+                <time datetime={startDateIso}>{startDateString}</time>
+                {' - '}
+                {endDateIso ? (
+                  <time datetime={endDateIso}>{endDateString}</time>
+                ) : (
+                  endDateString
+                )}
+              </span>
             </header>
             <footer>
-              {' '}
               <p>{area}</p>
             </footer>
           </article>
@@ -69,7 +71,7 @@ const t = useTranslations(lang);
     margin-bottom: 8px;
   }
 
-  time {
+  .dates {
     font-size: 0.85rem;
     color: var(--darker-primary-text);
   }

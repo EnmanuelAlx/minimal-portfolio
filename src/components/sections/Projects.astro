@@ -1,76 +1,87 @@
 ---
-import type { Project } from '@/content/config';
+import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
 import GitHub from '@/icons/GitHub.astro';
 
-const { projects } = Astro.props
+const { projects } = Astro.props as { projects: CollectionEntry<'projects'>[] };
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const renderedProjects = await Promise.all(
-  projects.map(async (project: { data: Project }) => {
-    let Content = null;
-    const { Content: RenderedContent } = await render(project as any);
-    Content = RenderedContent;
+  projects.map(async (project) => {
+    const { Content } = await render(project);
     return { Content, ...project.data };
   })
 );
 
-// Ordenar proyectos por isActive (activos primero)
-const sortedProjects = renderedProjects.sort((a, b) => {
+const sortedProjects = renderedProjects.toSorted((a, b) => {
   if (a.isActive && !b.isActive) return -1;
   if (!a.isActive && b.isActive) return 1;
   return 0;
 });
-
 ---
 
-<section aria-labelledby="projects-heading">
-  <ul class="projects-grid" role="list">
-    {
-      sortedProjects.map((project) => (
-        <li class="flex justify-center items-center">
-          <article class="w-full max-w-sm">
+<ul class='projects-grid' role='list'>
+  {
+    sortedProjects.map((project) => {
+      const githubLabel = `${t('projects.sourceCode')} ${project.name}${t('projects.sourceCodeFollowing')}`;
+      return (
+        <li class='flex justify-center items-center'>
+          <article class='w-full max-w-sm'>
             <header>
               <h3>
-                <a
-                  href={project.url}
-                  title={`${t('projects.link')} ${project.name}`}
-                  target='_blank'
-                  rel="noopener noreferrer">
-                  {project.name}
-                </a>
-                {project.isActive && <span aria-label="Proyecto activo">&bull;</span>}
+                {project.url ? (
+                  <a
+                    href={project.url}
+                    title={`${t('projects.link')} ${project.name}`}
+                    target='_blank'
+                    rel='noopener noreferrer'>
+                    {project.name}
+                  </a>
+                ) : (
+                  project.name
+                )}
+                {project.isActive && (
+                  <>
+                    <span class='active-dot' aria-hidden='true'>
+                      &bull;
+                    </span>
+                    <span class='visually-hidden'>({t('projects.active')})</span>
+                  </>
+                )}
                 {project.github && (
                   <a
                     class='github-code-link'
                     href={project.github}
                     target='_blank'
-                    rel="noopener noreferrer"
-                    title={`${t('projects.sourceCode')} ${project.name}${t('projects.sourceCodeFollowing')}`}
-                    aria-label={`Ver código fuente de ${project.name} en GitHub`}>
+                    rel='noopener noreferrer'
+                    title={githubLabel}
+                    aria-label={githubLabel}>
                     <GitHub />
                   </a>
                 )}
               </h3>
-              <div class="project-description">
-                <project.Content/>
+              <div class='project-description'>
+                <project.Content />
               </div>
             </header>
-            <section class="project-technologies" aria-label="Tecnologías utilizadas">
-              <ul class="technologies-list" role="list">
+            <footer class='project-technologies'>
+              <ul
+                class='technologies-list'
+                role='list'
+                aria-label={t('projects.technologies')}>
                 {project.highlights.map((highlight: string) => (
-                  <li class="technology-tag">{highlight}</li>
+                  <li class='technology-tag'>{highlight}</li>
                 ))}
               </ul>
-            </section>
+            </footer>
           </article>
         </li>
-      ))
-    }
-  </ul>
-</section>
+      );
+    })
+  }
+</ul>
 
 <style>
   /* Grid dinámico basado en la cantidad de elementos */
@@ -79,10 +90,8 @@ const sortedProjects = renderedProjects.sort((a, b) => {
     gap: 12px;
     place-items: center;
     margin-inline: -16px;
-    flex-wrap: wrap;
     align-items: baseline;
   }
-
 
   /* 1 proyecto - una sola columna centrada */
   .projects-grid li:first-child:nth-last-child(1) {
@@ -155,7 +164,7 @@ const sortedProjects = renderedProjects.sort((a, b) => {
     justify-content: center;
     height: 13px;
     width: 13px;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease;
     margin-left: 4px;
   }
 
@@ -190,9 +199,10 @@ const sortedProjects = renderedProjects.sort((a, b) => {
   article h3 {
     margin-bottom: 4px;
     font-weight: 600;
+    color: var(--black-text);
   }
 
-  article h3 span {
+  .active-dot {
     color: var(--projects-active);
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     margin-left: 2px;

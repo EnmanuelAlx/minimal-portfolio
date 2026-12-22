@@ -1,27 +1,52 @@
-<button id='themeToggle' aria-label='Theme Toggle'>
-  <svg
-    xmlns='http://www.w3.org/2000/svg'
-    fill='none'
-    viewBox='0 0 24 24'
-    stroke-width='2'
-    stroke='currentColor'
-    stroke-linecap='round'
-    stroke-linejoin='round'
-    width='16'
-    height='16'>
-    <path
-      class='sun'
+---
+import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<button id='themeToggle' type='button' title={t('commands.toggleTheme')}>
+  <span class='theme-option theme-light-active'>
+    <svg
+      aria-hidden='true'
+      xmlns='http://www.w3.org/2000/svg'
+      fill='none'
+      viewBox='0 0 24 24'
+      stroke-width='2'
+      stroke='currentColor'
       stroke-linecap='round'
       stroke-linejoin='round'
-      d='M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z'
-    ></path>
-    <path
-      class='moon'
+      width='16'
+      height='16'>
+      <path
+        stroke-linecap='round'
+        stroke-linejoin='round'
+        d='M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z'
+      ></path>
+    </svg>
+    <span class='visually-hidden'>{t('theme.switchToDark')}</span>
+  </span>
+
+  <span class='theme-option theme-dark-active'>
+    <svg
+      aria-hidden='true'
+      xmlns='http://www.w3.org/2000/svg'
+      fill='none'
+      viewBox='0 0 24 24'
+      stroke-width='2'
+      stroke='currentColor'
       stroke-linecap='round'
       stroke-linejoin='round'
-      d='M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z'
-    ></path>
-  </svg>
+      width='16'
+      height='16'>
+      <path
+        stroke-linecap='round'
+        stroke-linejoin='round'
+        d='M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z'
+      ></path>
+    </svg>
+    <span class='visually-hidden'>{t('theme.switchToLight')}</span>
+  </span>
 </button>
 
 <style>
@@ -35,7 +60,7 @@
     height: 32px;
     width: 32px;
     border-radius: 6px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   button:hover {
@@ -43,68 +68,53 @@
     background-color: var(--hover-background);
     border: 1px solid var(--darker-hover-background);
   }
-</style>
 
-<script is:inline>
-  const theme = (() => {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-      return localStorage.getItem('theme');
-    }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'light';
-  })();
-
-  if (theme === 'light') {
-    document.documentElement.classList.remove('dark');
-  } else {
-    document.documentElement.classList.add('dark');
+  .theme-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  window.localStorage.setItem('theme', theme);
-  
-  // Función para actualizar las clases prose según el tema
-  const updateProseClasses = (isDark) => {
-    const proseElements = document.querySelectorAll('.prose');
-    proseElements.forEach(element => {
-      if (isDark) {
-        element.classList.add('prose-invert');
-      } else {
-        element.classList.remove('prose-invert');
-      }
-    });
-  };
-  
-  // Aplicar clases prose iniciales según el tema
-  updateProseClasses(theme === 'dark');
-  const handleToggleClick = () => {
-    const element = document.documentElement;
-    element.classList.toggle('dark');
+  .theme-dark-active {
+    display: none;
+  }
 
-    const isDark = element.classList.contains('dark');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    
-    // Actualizar clases prose según el tema
-    updateProseClasses(isDark);
-  };
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark']))
+    .theme-light-active {
+    display: none;
+  }
 
-  const toogle = () => {
-    document
-      .getElementById('themeToggle')
-      .addEventListener('click', handleToggleClick);
-  };
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark']))
+    .theme-dark-active {
+    display: inline-flex;
+  }
 
-  toogle();
+  @media (prefers-color-scheme: dark) {
+    :global(
+        :root:not(:has(> head > meta[name='color-scheme'][content='light']))
+      )
+      .theme-light-active {
+      display: none;
+    }
 
-  document.addEventListener('astro:after-swap', function () {
-    if (localStorage.getItem('theme') === 'dark')
-      document.documentElement.classList.toggle('dark', true);
+    :global(
+        :root:not(:has(> head > meta[name='color-scheme'][content='light']))
+      )
+      .theme-dark-active {
+      display: inline-flex;
+    }
+  }
+</style>
 
-    toogle();
-    
-    // Actualizar clases prose después de la navegación
-    const isDark = localStorage.getItem('theme') === 'dark';
-    updateProseClasses(isDark);
+<script>
+  import { initColorSchemeSync, toggleColorScheme } from '@/utils/theme';
+
+  initColorSchemeSync();
+
+  document.addEventListener('astro:page-load', () => {
+    const button = document.getElementById('themeToggle');
+    if (!button || button.dataset.bound === 'true') return;
+    button.dataset.bound = 'true';
+    button.addEventListener('click', toggleColorScheme);
   });
 </script>

@@ -13,33 +13,28 @@ import Skills from '@/components/sections/Skills.astro';
 import SoftSkills from '@/components/sections/SoftSkills.astro';
 
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
-import { getEntry, getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
 const LANG = getLangFromUrl(Astro.url);
 const t = useTranslations(LANG);
 
-const entry = await getEntry("cv", LANG);
-const summary = await getEntry("summary", LANG);
-const projects = await getCollection("projects");
+const [entry, summary, worksEntries, projectsEntries] = await Promise.all([
+  getEntry('cv', LANG),
+  getEntry('summary', LANG),
+  getCollection('works', ({ id }) => id.startsWith(`${LANG}/`)),
+  getCollection('projects', ({ id }) => id.startsWith(`${LANG}/`)),
+]);
+
 if (!entry) {
   throw new Error(`CV entry not found for language: ${LANG}`);
 }
 
-const { basics } = entry.data;
-const { education } = entry.data;
+if (!summary) {
+  throw new Error(`Summary entry not found for language: ${LANG}`);
+}
+
+const { basics, education, certificates, skills, softskills } = entry.data;
 const { name, label } = basics;
-const { certificates } = entry.data;
-const { skills } = entry.data;
-
-const { softskills } = entry.data;
-// Filtrar entradas por subdirectorio en la colección
-const worksEntries = await getCollection('works', ({ id }) => {
-  return id.startsWith(LANG);
-});
-
-const projectsEntries = projects.filter((project) => {
-  return project.id.startsWith(LANG);
-});
 ---
 
 <Layout title={`${t('title')} ${name} - ${label}`}>
@@ -66,7 +61,7 @@ const projectsEntries = projects.filter((project) => {
       <Skills skills={skills} />
     </Section>
     <Section title={t('section.softSkills')}>
-      <SoftSkills softskills={ softskills } />
+      <SoftSkills softskills={softskills} />
     </Section>
     <KeyboardManager data={entry.data} />
   </main>

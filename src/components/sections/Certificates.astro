@@ -1,42 +1,40 @@
 ---
-import type { Certificate } from '@/content/config';
+import type { Certificate } from '@/content.config';
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import { formatMonthYear, toIsoDate } from '@/utils/date';
 
 const { certificates } = Astro.props as { certificates: Certificate[] };
 
-const sortedCertificates = certificates.sort((a, b) => {
-  return new Date(b.date).getTime() - new Date(a.date).getTime();
-});
+const sortedCertificates = certificates.toSorted(
+  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+);
 
-const lang = getLangFromUrl(Astro.url)
+const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
 <ul>
   {
-    sortedCertificates.map(({date, name,url, organization }) => {
-      const dateString = new Date(date).toLocaleDateString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      });
-      
+    sortedCertificates.map(({ date, name, url, organization }) => {
+      const dateString = formatMonthYear(date, lang);
+      const dateIso = toIsoDate(date);
+
       return (
         <li>
           <article>
             <header>
               <div>
-                <a href={url} title={`${t('certificates.link')} ${name}`}
-              target='_blank'
-              rel='noopener noreferrer'>
+                <a
+                  href={url}
+                  title={`${t('certificates.link')} ${name}`}
+                  target='_blank'
+                  rel='noopener noreferrer'>
                   <h3>{name}</h3>
                 </a>
               </div>
-              <time>
-                {dateString}
-              </time>
+              <time datetime={dateIso}>{dateString}</time>
             </header>
             <footer>
-              {' '}
               <p>{organization}</p>
             </footer>
           </article>
@@ -55,11 +53,11 @@ const t = useTranslations(lang);
 
   article h3 {
     font-weight: 600;
-    font-size: 1rem
-    color: #111;
+    font-size: 1rem;
+    color: var(--black-text);
   }
-  
-  a{
+
+  a {
     text-decoration: none;
     color: var(--black-text);
   }
@@ -86,12 +84,10 @@ const t = useTranslations(lang);
     color: var(--darker-primary-text);
   }
 
-  
-@media (max-width: 500px) {
-  
-  header {
-    flex-direction: column;
-    gap: 4px;
+  @media (max-width: 500px) {
+    header {
+      flex-direction: column;
+      gap: 4px;
+    }
   }
-}
 </style>

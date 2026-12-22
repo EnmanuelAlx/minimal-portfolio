@@ -4,6 +4,7 @@ import '@/styles/global.css';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import { ClientRouter } from 'astro:transitions';
+
 interface Props {
   title: string;
   noindex?: boolean;
@@ -12,16 +13,56 @@ interface Props {
 const { title, noindex } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+
+const siteUrl = Astro.site ?? new URL('https://enmanuelalx.com');
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl);
+const enUrl = new URL('/', siteUrl);
+const esUrl = new URL('/es/', siteUrl);
+const ogImageUrl = new URL('/favicon-512x512.png', siteUrl);
+const ogLocale = lang === 'es' ? 'es_ES' : 'en_US';
+const ogLocaleAlternate = lang === 'es' ? 'en_US' : 'es_ES';
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name='color-scheme' content='light dark' />
+    <script is:inline>
+      (() => {
+        const applyStoredColorScheme = () => {
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (!meta) return;
+          try {
+            const stored =
+              localStorage.getItem('color-scheme') ??
+              localStorage.getItem('theme');
+            meta.content =
+              stored === 'dark' || stored === 'light' ? stored : 'light dark';
+          } catch {
+            meta.content = 'light dark';
+          }
+        };
+
+        applyStoredColorScheme();
+        if (!window.__colorSchemeSwapBound) {
+          window.__colorSchemeSwapBound = true;
+          document.addEventListener('astro:after-swap', applyStoredColorScheme);
+        }
+      })();
+    </script>
+
     <meta name='generator' content={Astro.generator} />
     <meta name='description' content={t('description')} />
-    <meta name='viewport' content='width=device-width' />
-    <!-- Favicon -->
+
+    <!-- Canonical & i18n alternates -->
+    <link rel='canonical' href={canonicalUrl.href} />
+    <link rel='alternate' hreflang='en' href={enUrl.href} />
+    <link rel='alternate' hreflang='es' href={esUrl.href} />
+    <link rel='alternate' hreflang='x-default' href={enUrl.href} />
+
+    <!-- Favicon & PWA -->
     <link rel='icon' type='image/png' href='/favicon-96x96.png' sizes='96x96' />
     <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
     <link rel='shortcut icon' href='/favicon.ico' />
@@ -29,29 +70,28 @@ const t = useTranslations(lang);
     <meta name='apple-mobile-web-app-title' content='EnmanuelAlx' />
     <link rel='manifest' href='/site.webmanifest' />
 
-    <!-- meta OG -->
-    <meta property='og:site_name' content={title} />
+    <!-- Open Graph -->
+    <meta property='og:site_name' content='Enmanuel Madrid' />
     <meta property='og:title' content={title} />
     <meta property='og:description' content={t('description')} />
-    
-    <link rel='stylesheet' href='/css/variables.css' />
-  
-    <!-- Image to display -->
-    <meta
-      property='og:image'
-      content='https://enmanuelalx.com/favicon-512x512.png'
-    />
-    <meta property='og:image:alt' content='Enmanuel Madrid' />
-    <!-- No need to change anything here -->
     <meta property='og:type' content='website' />
-    <meta property='og:image:type' content='image/jpeg' />
+    <meta property='og:url' content={canonicalUrl.href} />
+    <meta property='og:locale' content={ogLocale} />
+    <meta property='og:locale:alternate' content={ogLocaleAlternate} />
+    <meta property='og:image' content={ogImageUrl.href} />
+    <meta property='og:image:alt' content='Enmanuel Madrid' />
+    <meta property='og:image:type' content='image/png' />
+    <meta property='og:image:width' content='512' />
+    <meta property='og:image:height' content='512' />
 
-    <!-- Size of image. Any size up to 300. Anything above 300px will not work in WhatsApp -->
-    <meta property='og:image:width' content='300' />
-    <meta property='og:image:height' content='300' />
+    <!-- Twitter Card -->
+    <meta name='twitter:card' content='summary' />
+    <meta name='twitter:title' content={title} />
+    <meta name='twitter:description' content={t('description')} />
+    <meta name='twitter:image' content={ogImageUrl.href} />
 
-    <!-- Website to visit when clicked in fb or WhatsApp-->
-    <meta property='og:url' content={'https://enmanuelalx.com/'} />
+    <link rel='stylesheet' href='/css/variables.css' />
+
     <title>{title}</title>
 
     {noindex && <meta name='robots' content='noindex,nofollow' />}
@@ -74,8 +114,33 @@ const t = useTranslations(lang);
       Courier,
       monospace;
     background: var(--background);
+    color: var(--primary-text);
     letter-spacing: -0.025rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
+
+  @supports not (scrollbar-color: auto) {
+    html {
+      scrollbar-width: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 1rem;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+    ::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+  }
+
   body,
   figure {
     margin: 0;
@@ -130,19 +195,21 @@ const t = useTranslations(lang);
     text-wrap: pretty;
   }
 
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  :where(a:any-link, button):focus-visible {
+    outline: 2px solid var(--black-text);
+    outline-offset: 2px;
   }
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-thumb);
-    border-radius: 1rem;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--scrollbar-thumb-hover);
-  }
-  ::-webkit-scrollbar-track {
-    background-color: transparent;
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
   }
 
   .print {
@@ -157,21 +224,5 @@ const t = useTranslations(lang);
     .no-print {
       display: none !important;
     }
-  }
-
-  .sun {
-    display: block;
-  }
-
-  .moon {
-    display: none;
-  }
-
-  .dark .sun {
-    display: none;
-  }
-
-  .dark .moon {
-    display: block;
   }
 </style>

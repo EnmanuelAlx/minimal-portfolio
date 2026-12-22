@@ -1,14 +1,13 @@
 ---
 import 'hotkeypad/reset.css';
 import 'hotkeypad/index.css';
-import type { Resume } from '@/content/config';
+import type { Resume } from '@/content.config';
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import { ICONS } from '@/icons/KeyboardIcons';
 
 const { data } = Astro.props;
 const { basics } = data as Resume;
 const { profiles } = basics;
-
-import { ICONS } from '@/icons/KeyboardIcons';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -27,7 +26,7 @@ const languageInfo = {
   title: t('commands.language'),
   icon: ICONS.Language,
   url: redirectURL,
-  hotkey: 'ctrl+C',
+  hotkey: 'ctrl+I',
   section: t('commands.section.actions'),
 };
 
@@ -48,7 +47,7 @@ const socialInfo = profiles.map(({ network, url }) => {
     url,
     icon,
     hotkey: `ctrl+${firstLetter}`,
-    section: 'Social',
+    section: t('commands.section.social'),
   };
 });
 
@@ -56,13 +55,19 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
 ---
 
 <footer class='no-print commands'>
-  <span class='desktop'
-    >{t('commands.footer.press')}
+  <button type='button' class='desktop' data-open-hotkeypad>
+    {t('commands.footer.press')}
     <kbd>Cmd / Ctrl</kbd> + <kbd>K</kbd>
-    {t('commands.footer.open')}</span
-  >
-  <span class='mobile' title={t('commands.footer.mobile')}>
+    {t('commands.footer.open')}
+  </button>
+  <button
+    type='button'
+    class='mobile'
+    title={t('commands.footer.mobile')}
+    aria-label={t('commands.footer.mobile')}
+    data-open-hotkeypad>
     <svg
+      aria-hidden='true'
       xmlns='http://www.w3.org/2000/svg'
       width='25'
       height='25'
@@ -76,11 +81,12 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
         d='m6.75 7.5 3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0 0 21 18V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v12a2.25 2.25 0 0 0 2.25 2.25Z'
       ></path>
     </svg>
-  </span>
+  </button>
 </footer>
 
 <div
   id='hotkeypad'
+  class='no-print'
   data-info={JSON.stringify(dataInfo)}
   data-placeholder={t('commands.placeholder')}>
 </div>
@@ -88,6 +94,8 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
 <script>
   import { navigate } from 'astro:transitions/client';
   import HotKeyPad from 'hotkeypad';
+  import { toggleColorScheme } from '@/utils/theme';
+
   document.addEventListener('astro:page-load', () => {
     interface Info {
       id: string;
@@ -99,22 +107,20 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
       handler?: () => void;
     }
 
+    const hotkeypadEl = document.getElementById('hotkeypad');
+    if (!hotkeypadEl) return;
+
     const hotkeypad = new HotKeyPad();
-    const footer = document.querySelector('.commands');
+    const triggers = document.querySelectorAll<HTMLButtonElement>(
+      '[data-open-hotkeypad]'
+    );
 
-    footer?.addEventListener('click', () => {
-      var event = new KeyboardEvent('keydown', {
-        key: 'k',
-        code: 'KeyK',
-        keyCode: 75,
-        which: 75,
-        ctrlKey: true,
-        altKey: false,
-        shiftKey: false,
-        metaKey: false,
+    triggers.forEach((trigger) => {
+      if (trigger.dataset.bound === 'true') return;
+      trigger.dataset.bound = 'true';
+      trigger.addEventListener('click', () => {
+        hotkeypad.open();
       });
-
-      document.dispatchEvent(event);
     });
 
     const info = hotkeypad.instance.getAttribute('data-info') ?? '[]';
@@ -129,7 +135,7 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
         navigate(url);
         return;
       }
-      window.open(url, urlOptions);
+      window.open(url, urlOptions, 'noopener,noreferrer');
     };
 
     const data = parsedInfo.map(({ url, title, icon, hotkey, section, id }) => {
@@ -139,10 +145,7 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
         return {
           ...basics,
           handler: () => {
-            const element = document.documentElement;
-            element.classList.toggle('dark');
-            const isDark = element.classList.contains('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            toggleColorScheme();
           },
         };
       }
@@ -150,8 +153,6 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
         return {
           ...basics,
           handler: () => {
-            const element = document.documentElement;
-            element.classList.remove('dark');
             window.scrollTo(0, 0);
             window.print();
           },
@@ -169,7 +170,7 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
 
 <style>
   @media print {
-    ninja-keys {
+    #hotkeypad {
       display: none !important;
     }
   }
@@ -183,29 +184,6 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
     }
   }
 
-  @media (max-width: 768px) {
-    footer .desktop {
-      display: none;
-    }
-
-    footer .mobile {
-      color: var(--kbm-text);
-      position: fixed;
-      bottom: 15px;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      border-radius: 100%;
-      background: var(--kbm-background);
-      border: 1px solid var((--kbm-border));
-      right: 15px;
-      padding: 5px;
-    }
-  }
-
   .desktop {
     display: block;
     color: var(--black-text);
@@ -215,24 +193,22 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
     display: none;
   }
 
-  footer:hover {
+  footer button {
     cursor: pointer;
   }
 
   footer .desktop {
-    position: absolute;
+    position: fixed;
     bottom: 0;
     left: 0;
-    background: var(--kbm-background);
-    border-top: 1px solid var(--kbm-border);
-    position: fixed;
-    bottom: 0px;
     width: 100%;
+    background: var(--kbm-background);
+    border: 0;
+    border-top: 1px solid var(--kbm-border);
     padding-block: 8px;
     text-align: center;
     view-timeline-name: --revealing;
     view-timeline-axis: block;
-
     animation: linear 0.3s fadeIn;
     animation-timeline: --revealing;
     animation-range: entry 100% cover 10%;
@@ -243,5 +219,28 @@ const dataInfo = [printInfo, languageInfo, toggleThemeInfo, ...socialInfo];
     border-radius: 4px;
     padding: 2px 6px;
     font-size: 14px;
+  }
+
+  @media (max-width: 768px) {
+    footer .desktop {
+      display: none;
+    }
+
+    footer .mobile {
+      color: var(--kbm-text);
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      border-radius: 100%;
+      background: var(--kbm-background);
+      border: 1px solid var(--kbm-border);
+      padding: 5px;
+    }
   }
 </style>

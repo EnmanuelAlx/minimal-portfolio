@@ -1,2 +1,16 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+@custom-variant dark {
+  @media not print {
+    &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+      @slot;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+        @slot;
+      }
+    }
+  }
+}

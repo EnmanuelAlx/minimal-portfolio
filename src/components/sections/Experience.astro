@@ -1,28 +1,23 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { getLangFromUrl, useTranslations } from '@/i18n/utils';
 import { render } from 'astro:content';
+import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import { formatMonthYear, toIsoDate } from '@/utils/date';
 
 const { works } = Astro.props as { works: CollectionEntry<'works'>[] };
-const lang = getLangFromUrl(Astro.url)
-const t = useTranslations(lang)
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 
-// Renderizar el contenido de cada trabajo de forma asíncrona
 const renderedWorks = await Promise.all(
   works.map(async (work) => {
     const { name, startDate, endDate, position, isRemote } = work.data;
-    const startDateString = new Date(startDate).toLocaleDateString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    });
+    const startDateString = formatMonthYear(startDate, lang);
+    const startDateIso = toIsoDate(startDate);
     const endDateString = endDate
-      ? new Date(endDate).toLocaleDateString('en-US', {
-          month: 'short',
-          year: 'numeric',
-        })
+      ? formatMonthYear(endDate, lang)
       : t('currentDateString');
-    
-    // Renderizar el contenido si existe
+    const endDateIso = endDate ? toIsoDate(endDate) : null;
+
     let Content = null;
     try {
       const { Content: RenderedContent } = await render(work);
@@ -36,18 +31,18 @@ const renderedWorks = await Promise.all(
       position,
       isRemote,
       startDateString,
+      startDateIso,
       endDateString,
+      endDateIso,
       Content,
-      startDate // Mantener la fecha original para ordenamiento
+      startDate,
     };
   })
 );
 
-// Ordenar por fecha de inicio: más reciente primero
-const sortedWorks = renderedWorks.sort((a, b) => {
-  return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
-});
-
+const sortedWorks = renderedWorks.toSorted(
+  (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+);
 ---
 
 <ul>
@@ -57,18 +52,24 @@ const sortedWorks = renderedWorks.sort((a, b) => {
         <article>
           <header>
             <div>
-              <div class="name">
+              <div class='name'>
                 <h3>{work.name}</h3>
-                {work.isRemote && <span class="tag">{t('remoteString')}</span>}  
+                {work.isRemote && <span class='tag'>{t('remoteString')}</span>}
               </div>
               <h4>{work.position}</h4>
             </div>
-            <time>
-              {work.startDateString} - {work.endDateString}
-            </time>
+            <span class='dates'>
+              <time datetime={work.startDateIso}>{work.startDateString}</time>
+              {' - '}
+              {work.endDateIso ? (
+                <time datetime={work.endDateIso}>{work.endDateString}</time>
+              ) : (
+                work.endDateString
+              )}
+            </span>
           </header>
           {work.Content && (
-            <footer class="prose max-w-none">
+            <footer class='prose dark:prose-invert max-w-none'>
               <work.Content />
             </footer>
           )}
@@ -79,15 +80,12 @@ const sortedWorks = renderedWorks.sort((a, b) => {
 </ul>
 
 <style>
-
-  
-
   .name {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 8px;
-    color: var(--black-text); 
+    color: var(--black-text);
   }
 
   .tag {
@@ -96,7 +94,7 @@ const sortedWorks = renderedWorks.sort((a, b) => {
     color: var(--black-text);
     font-size: 0.75rem;
     font-weight: 500;
-    padding: 0.2rem 0.6rem
+    padding: 0.2rem 0.6rem;
   }
 
   ul {
@@ -107,7 +105,7 @@ const sortedWorks = renderedWorks.sort((a, b) => {
 
   article h3 {
     font-weight: 600;
-    font-size: 1rem
+    font-size: 1rem;
     color: var(--black-text);
   }
 
@@ -124,16 +122,15 @@ const sortedWorks = renderedWorks.sort((a, b) => {
     margin-bottom: 8px;
   }
 
-  time {
+  .dates {
     font-size: 0.85rem;
     color: var(--darker-primary-text);
   }
 
-@media (max-width: 500px) {
-  
-  header {
-    flex-direction: column;
-    gap: 4px;
+  @media (max-width: 500px) {
+    header {
+      flex-direction: column;
+      gap: 4px;
+    }
   }
-}
 </style>
