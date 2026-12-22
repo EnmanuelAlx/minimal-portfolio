@@ -85,7 +85,15 @@ const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
     </footer>
   </div>
   <figure>
-    <Image src={image} alt={name} width={110} height={110} loading='eager' />
+    <Image
+      src={image}
+      alt={name}
+      width={110}
+      height={110}
+      densities={[1, 2]}
+      loading='eager'
+      fetchpriority='high'
+    />
   </figure>
 </div>
 

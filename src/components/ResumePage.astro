@@ -35,9 +35,27 @@ if (!summary) {
 
 const { basics, education, certificates, skills, softskills } = entry.data;
 const { name, label } = basics;
+
+const siteUrl = Astro.site ?? new URL('https://enmanuelalx.com');
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name,
+  jobTitle: label,
+  url: basics.url,
+  email: `mailto:${basics.email}`,
+  image: new URL(basics.image.src, siteUrl).href,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: basics.location.city,
+    addressCountry: basics.location.region,
+  },
+  sameAs: basics.profiles.map((profile) => profile.url),
+  knowsAbout: skills.map((skill) => skill.name),
+};
 ---
 
-<Layout title={`${t('title')} ${name} - ${label}`}>
+<Layout title={`${t('title')} ${name} - ${label}`} jsonLd={personJsonLd}>
   <main class='container'>
     <Section>
       <Hero data={basics} />

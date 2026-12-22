@@ -2,7 +2,7 @@
   "basics": {
     "name": "Enmanuel Madrid",
     "label": "Tech lead con enfoque en Backend, apasionado por los retos y el humor bien codificado",
-    "image": "/me.webp",
+    "image": "../../assets/me.webp",
     "email": "hey@enmanuelalx.com",
     "url": "https://enmanuelalx.com",
     "location": {

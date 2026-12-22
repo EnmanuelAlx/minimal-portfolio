@@ -1,6 +1,7 @@
 ---
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
 import '@/styles/global.css';
+import '@/styles/variables.css';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import { ClientRouter } from 'astro:transitions';
@@ -8,9 +9,10 @@ import { ClientRouter } from 'astro:transitions';
 interface Props {
   title: string;
   noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title, noindex } = Astro.props;
+const { title, noindex, jsonLd } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
@@ -57,10 +59,16 @@ const ogLocaleAlternate = lang === 'es' ? 'en_US' : 'es_ES';
     <meta name='description' content={t('description')} />
 
     <!-- Canonical & i18n alternates -->
-    <link rel='canonical' href={canonicalUrl.href} />
-    <link rel='alternate' hreflang='en' href={enUrl.href} />
-    <link rel='alternate' hreflang='es' href={esUrl.href} />
-    <link rel='alternate' hreflang='x-default' href={enUrl.href} />
+    {
+      !noindex && (
+        <>
+          <link rel='canonical' href={canonicalUrl.href} />
+          <link rel='alternate' hreflang='en' href={enUrl.href} />
+          <link rel='alternate' hreflang='es' href={esUrl.href} />
+          <link rel='alternate' hreflang='x-default' href={enUrl.href} />
+        </>
+      )
+    }
 
     <!-- Favicon & PWA -->
     <link rel='icon' type='image/png' href='/favicon-96x96.png' sizes='96x96' />
@@ -90,11 +98,18 @@ const ogLocaleAlternate = lang === 'es' ? 'en_US' : 'es_ES';
     <meta name='twitter:description' content={t('description')} />
     <meta name='twitter:image' content={ogImageUrl.href} />
 
-    <link rel='stylesheet' href='/css/variables.css' />
-
     <title>{title}</title>
 
     {noindex && <meta name='robots' content='noindex,nofollow' />}
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type='application/ld+json'
+          set:html={JSON.stringify(jsonLd)}
+        />
+      )
+    }
 
     <ClientRouter />
   </head>
