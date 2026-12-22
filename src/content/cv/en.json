@@ -55,6 +55,9 @@
       "name": "Python"
     },
     {
+      "name": "Go"
+    },
+    {
       "name": "Docker"
     },
     {
@@ -86,6 +89,9 @@
     },
     {
       "name": "Vue"
+    },
+    {
+      "name": "React / Next.js"
     },
     {
       "name": "Astro"
