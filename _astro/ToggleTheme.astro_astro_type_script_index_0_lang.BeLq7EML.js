@@ -1,0 +1,1 @@
+import{i as t,t as o}from"./theme.BUSHIB_q.js";t();document.addEventListener("astro:page-load",()=>{const e=document.getElementById("themeToggle");!e||e.dataset.bound==="true"||(e.dataset.bound="true",e.addEventListener("click",o))});
