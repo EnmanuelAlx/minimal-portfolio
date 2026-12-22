@@ -6,4 +6,4 @@ endDate:
 isRemote: true
 ---
 
-Tech lead encargado de desplegar y mantener features del core crediticio de la empresa, ademas de asegurar la arquitectura y buenas practicas del core utilizando domain driven design.
+Tech lead encargado de desplegar y mantener features del core crediticio de la empresa, además de asegurar la arquitectura y buenas prácticas del core utilizando Domain-Driven Design.

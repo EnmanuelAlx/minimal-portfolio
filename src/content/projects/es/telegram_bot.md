@@ -6,4 +6,4 @@ highlights: ["Telegram", "Serverless", "AWS", "Python"]
 isActive: true
 ---
 
-Bot de Telegram serverless que automatiza la conversión de bolívares a dólares utilizando las tasas de cambio oficiales del Banco Central de Venezuela
+Bot de Telegram serverless que automatiza la conversión de bolívares a dólares utilizando las tasas de cambio oficiales del Banco Central de Venezuela.

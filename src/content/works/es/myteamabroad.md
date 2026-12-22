@@ -6,4 +6,4 @@ endDate: 2021-12-01
 isRemote: true
 ---
 
-Desarrollador del departamento de Innovación para cliente en el sector de automoción, desarrollando soluciones con algoritmos de aprendizaje automatico utilizando python para la construccion de modelos con scikit-learn y tensorflow.
+Desarrollador del departamento de Innovación para un cliente en el sector automotriz, desarrollando soluciones con algoritmos de aprendizaje automático utilizando Python para la construcción de modelos con scikit-learn y TensorFlow.

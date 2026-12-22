@@ -6,4 +6,4 @@ highlights: ["Telegram", "Serverless", "AWS", "Python"]
 isActive: true
 ---
 
-Telegram bot serverless that automates the conversion of bolívares to dollars using the official exchange rates of the Central Bank of Venezuela.
+Serverless Telegram bot that automates the conversion of bolívares to dollars using the official exchange rates of the Central Bank of Venezuela.

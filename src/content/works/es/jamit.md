@@ -6,4 +6,4 @@ endDate: 2019-08-01
 isRemote: false
 ---
 
-Desarrollo de modulos para un ERP como por ejemplo un modulo que procesaban datos RFID ademas de un sistema de facturación de citas para un SPA clinico, en el cual se desarrollaron modulos como el conectar con una maquina para la impresión de facturas, gestionar citas por pacientes, etc.
+Desarrollo de módulos para un ERP, como por ejemplo un módulo que procesaba datos RFID, además de un sistema de facturación de citas para un SPA clínico, en el cual se desarrollaron módulos como la conexión con una máquina para la impresión de facturas, gestión de citas por pacientes, etc.

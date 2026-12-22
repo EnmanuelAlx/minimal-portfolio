@@ -1,6 +1,6 @@
 ---
 name: Jamit
-position: Desarrollador Full-Stack (Junior)
+position: Full-Stack Developer (Junior)
 startDate: 2017-06-01
 endDate: 2019-08-01
 isRemote: false

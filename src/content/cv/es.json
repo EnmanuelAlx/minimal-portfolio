@@ -1,12 +1,12 @@
 {
   "basics": {
     "name": "Enmanuel Madrid",
-    "label": "Tech lead con enfoque en Backend, apacionado por los retos y el humor bien codificado",
+    "label": "Tech lead con enfoque en Backend, apasionado por los retos y el humor bien codificado",
     "image": "/me.webp",
     "email": "hey@enmanuelalx.com",
     "url": "https://enmanuelalx.com",
     "location": {
-      "city": "Bolivar",
+      "city": "Bolívar",
       "region": "Venezuela"
     },
     "profiles": [
@@ -32,7 +32,7 @@
   ],
   "certificates": [
     {
-      "name": "Introduccion al hacking",
+      "name": "Introducción al hacking",
       "date": "2025-06-01",
       "organization": "Hack4u",
       "url": "https://drive.google.com/file/d/1-k2BTC9P7GoZ4Mio7vv12ewLh5-aDCgS/view?usp=drive_link"
@@ -117,16 +117,16 @@
       "name": "Autodidacta"
     },
     {
-      "name": "Atencion al detalle"
+      "name": "Atención al detalle"
     },
     {
-      "name": "Gestion de proyectos"
+      "name": "Gestión de proyectos"
     },
     {
-      "name": "Gestion de equipos"
+      "name": "Gestión de equipos"
     },
     {
-      "name": "Orientanción a la calidad"
+      "name": "Orientación a la calidad"
     }
   ]
 }

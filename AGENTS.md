@@ -112,5 +112,3 @@ Items intentionally left for future cleanup/content passes:
   - `tailwind.config.js` is a leftover Tailwind v3 config unused by Tailwind v4.
   - `tsconfig.json` includes a stale `"@cv/*": ["src/data/*"]` alias.
   - `src/icons/` contains 16 unused `.astro` icon files; `examen_ingreso.md` is an empty accidentally committed file; `.gitignore` has a duplicate `.astro/` entry.
-  - `.github/workflows/deploy.yml` uses older action versions (`checkout@v2`, `pnpm/action-setup@v2` with `version: latest`, `setup-node@v3`).
-- **Content drift**: Minor EN/ES discrepancies exist in `works/en/{789.mx,jamit}.md` (Spanish job titles), `projects/{en,es}/weather.md` (mismatched names/repos/highlights), and `cv/{en,es}.json` (minor typos/`"IA"` in EN).

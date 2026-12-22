@@ -1,7 +1,7 @@
 ---
 name: "Weather API"
-url: "https://github.com/EnmanuelAlx/weather-api"
-github: "https://github.com/EnmanuelAlx/weather-api"
+url: "https://github.com/EnmanuelAlx/examen"
+github: "https://github.com/EnmanuelAlx/examen"
 highlights: ["API", "Node.js", "Express", "MongoDB"]
 isActive: false
 ---

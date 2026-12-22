@@ -6,7 +6,7 @@
     "email": "hey@enmanuelalx.com",
     "url": "https://enmanuelalx.com",
     "location": {
-      "city": "Bolivar",
+      "city": "Bolívar",
       "region": "Venezuela"
     },
     "profiles": [
@@ -64,7 +64,7 @@
       "name": "Django / Flask / FastAPI"
     },
     {
-      "name": "IA"
+      "name": "AI"
     },
     {
       "name": "Prompt Engineering"
