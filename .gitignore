@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Astro settings
 .astro/
+
+# CodeGraph index
+.codegraph/
