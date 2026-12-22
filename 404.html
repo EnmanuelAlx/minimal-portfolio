@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      (() => {
+        const applyStoredColorScheme = () => {
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (!meta) return;
+          try {
+            const stored =
+              localStorage.getItem('color-scheme') ??
+              localStorage.getItem('theme');
+            meta.content =
+              stored === 'dark' || stored === 'light' ? stored : 'light dark';
+          } catch {
+            meta.content = 'light dark';
+          }
+        };
+
+        applyStoredColorScheme();
+        if (!window.__colorSchemeSwapBound) {
+          window.__colorSchemeSwapBound = true;
+          document.addEventListener('astro:after-swap', applyStoredColorScheme);
+        }
+      })();
+    </script><meta name="generator" content="Astro v5.12.3"><meta name="description" content="Explore Enmanuel's professional experience, projects, and education through this clean, minimalistic, and print-ready web resume. Discover a comprehensive overview of skills, accomplishments, and expertise in backend development and artificial intelligence. Whether you're looking to collaborate on a project or learn more about Enmanuel's career journey, you'll find detailed information and easy navigation throughout the site."><!-- Canonical & i18n alternates --><!-- Favicon & PWA --><link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="EnmanuelAlx"><link rel="manifest" href="/site.webmanifest"><!-- Open Graph --><meta property="og:site_name" content="Enmanuel Madrid"><meta property="og:title" content="404 - Enmanuel Madrid"><meta property="og:description" content="Explore Enmanuel's professional experience, projects, and education through this clean, minimalistic, and print-ready web resume. Discover a comprehensive overview of skills, accomplishments, and expertise in backend development and artificial intelligence. Whether you're looking to collaborate on a project or learn more about Enmanuel's career journey, you'll find detailed information and easy navigation throughout the site."><meta property="og:type" content="website"><meta property="og:url" content="https://enmanuelalx.com/404/"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:image" content="https://enmanuelalx.com/favicon-512x512.png"><meta property="og:image:alt" content="Enmanuel Madrid"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><!-- Twitter Card --><meta name="twitter:card" content="summary"><meta name="twitter:title" content="404 - Enmanuel Madrid"><meta name="twitter:description" content="Explore Enmanuel's professional experience, projects, and education through this clean, minimalistic, and print-ready web resume. Discover a comprehensive overview of skills, accomplishments, and expertise in backend development and artificial intelligence. Whether you're looking to collaborate on a project or learn more about Enmanuel's career journey, you'll find detailed information and easy navigation throughout the site."><meta name="twitter:image" content="https://enmanuelalx.com/favicon-512x512.png"><title>404 - Enmanuel Madrid</title><meta name="robots" content="noindex,nofollow"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1rxwTih.js"></script><style>.not-found[data-astro-cid-zetdm5md]{min-height:100dvh;max-width:700px;margin:0 auto;padding:2rem;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1rem}.code[data-astro-cid-zetdm5md]{font-size:.85rem;font-weight:600;color:var(--soft-primary-text)}h1[data-astro-cid-zetdm5md]{color:var(--black-text);font-size:1.5rem;font-weight:600}.message[data-astro-cid-zetdm5md]{color:var(--primary-text)}.actions[data-astro-cid-zetdm5md]{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}.actions[data-astro-cid-zetdm5md] a[data-astro-cid-zetdm5md]{color:var(--black-text);font-size:.85rem;font-weight:500;border:1px solid var(--hover-background);border-radius:6px;padding:.45rem .9rem;transition:background-color .2s ease,border-color .2s ease}.actions[data-astro-cid-zetdm5md] a[data-astro-cid-zetdm5md]:hover{background-color:var(--hover-background);border-color:var(--darker-hover-background)}
+</style>
+<link rel="stylesheet" href="/_astro/index.B5vYDbhz.css"></head> <body>  <main class="not-found" data-astro-cid-zetdm5md> <p class="code" data-astro-cid-zetdm5md>404</p> <h1 data-astro-cid-zetdm5md>Page not found / Página no encontrada</h1> <p class="message" data-astro-cid-zetdm5md>
+The page you are looking for does not exist or has been moved.
+</p> <nav class="actions" aria-label="Home links" data-astro-cid-zetdm5md> <a href="/" data-astro-cid-zetdm5md>Resume (EN)</a> <a href="/es/" data-astro-cid-zetdm5md>Currículum (ES)</a> </nav> </main>  </body></html> 
