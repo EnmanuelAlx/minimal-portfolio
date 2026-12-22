@@ -23,8 +23,5 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# Astro settings
-.astro/
-
 # CodeGraph index
 .codegraph/

@@ -1,132 +1,75 @@
-# Content Collections - Astro 5
+# Content Collections — Astro 5 Content Layer
 
-Este directorio contiene todas las colecciones de contenido del proyecto usando Astro Content Collections v5.
+Este directorio almacena las fuentes de contenido configuradas en `src/content.config.ts` mediante `glob()` loaders de Astro 5.
 
 ## Estructura
 
-```
-src/content/
-├── config.ts          # Configuración de colecciones y esquemas
-├── cv/                # Datos del CV (JSON)
-│   ├── en.json
-│   └── es.json
-├── works/             # Experiencia laboral (Markdown)
-│   ├── en/
-│   └── es/
-├── projects/          # Proyectos (Markdown)
-│   ├── en/
-│   └── es/
-└── summary/           # Resumen/About (Markdown)
-    ├── en.md
-    └── es.md
+```text
+src/
+├── content.config.ts       # Loaders glob(), esquemas Zod y tipos TS exportados
+└── content/
+    ├── cv/                 # Datos del CV (JSON) -> ids: 'en', 'es'
+    │   ├── en.json
+    │   └── es.json
+    ├── summary/            # Bio / Sobre mí (Markdown) -> ids: 'en', 'es'
+    │   ├── en.md
+    │   └── es.md
+    ├── works/              # Experiencia laboral (Markdown) -> ids: 'en/*', 'es/*'
+    │   ├── en/*.md
+    │   └── es/*.md
+    └── projects/           # Proyectos (Markdown) -> ids: 'en/*', 'es/*'
+        ├── en/*.md
+        └── es/*.md
 ```
 
 ## Colecciones
 
-### 1. CV Collection (`cv`)
-- **Tipo**: `data` (JSON)
-- **Contenido**: Información básica, educación, certificados, habilidades
-- **Archivos**: `en.json`, `es.json`
-- **Uso**: `getEntry("cv", "en")`
+### 1. `cv` (`glob({ pattern: '*.json', base: './src/content/cv' })`)
+- Contiene `basics` (incluyendo `image` validada con el helper `image()` apuntando a `../../assets/me.webp`), `education`, `certificates`, `skills` y `softskills`.
+- Fechas en JSON: strings `"YYYY-MM-DD"` (`z.string().date()`).
 
-### 2. Works Collection (`works`)
-- **Tipo**: `content` (Markdown)
-- **Contenido**: Experiencia laboral
-- **Estructura**: Archivos markdown con frontmatter
-- **Uso**: `getCollection("works")`
+### 2. `summary` (`glob({ pattern: '*.md', base: './src/content/summary' })`)
+- Sin frontmatter requerido (`z.object({})`); el cuerpo Markdown se renderiza con `render(summary)`.
 
-**Ejemplo de archivo work:**
+### 3. `works` (`glob({ pattern: '**/*.md', base: './src/content/works' })`)
 ```markdown
 ---
-name: "Nombre de la empresa"
-position: "Cargo"
-startDate: "2023-01-01"
-endDate: "2023-12-31"
+name: Empresa
+position: Cargo
+startDate: 2021-12-01
+endDate:
 isRemote: true
-summary: "Descripción del trabajo"
-highlights: ["Logro 1", "Logro 2"]
 ---
 
-Contenido adicional del trabajo...
+Descripción en Markdown...
 ```
+- `startDate` y `endDate` son fechas YAML sin comillas (`z.date()`); un `endDate:` vacío se interpreta como `null` (empleo actual).
 
-### 3. Projects Collection (`projects`)
-- **Tipo**: `content` (Markdown)
-- **Contenido**: Proyectos personales y profesionales
-- **Estructura**: Archivos markdown con frontmatter
-- **Uso**: `getCollection("projects")`
-
-**Ejemplo de archivo project:**
+### 4. `projects` (`glob({ pattern: '**/*.md', base: './src/content/projects' })`)
 ```markdown
 ---
 name: "Nombre del proyecto"
-description: "Descripción del proyecto"
-url: "https://proyecto.com"
-github: "https://github.com/usuario/proyecto"
-highlights: ["Tecnología 1", "Tecnología 2"]
+url: "https://ejemplo.com"
+github: "https://github.com/usuario/repo"
+highlights: ["Astro", "TypeScript"]
 isActive: true
 ---
 
-Descripción detallada del proyecto...
+Descripción breve en Markdown...
 ```
-
-### 4. Summary Collection (`summary`)
-- **Tipo**: `content` (Markdown)
-- **Contenido**: Resumen personal/about
-- **Estructura**: Archivos markdown con frontmatter
-- **Uso**: `getCollection("summary")`
-
-**Ejemplo de archivo summary:**
-```markdown
----
-summary: "Resumen personal"
----
-
-Contenido del resumen en markdown...
-```
+- `url`, `github` e `isActive` (default `false`) son opcionales.
 
 ## Uso en componentes
 
 ```astro
 ---
-import { getEntry, getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
-// Obtener datos del CV
-const entry = await getEntry("cv", LANG);
-
-// Obtener colecciones
-const summary = await getCollection("summary");
-const works = await getCollection("works");
-const projects = await getCollection("projects");
-
-// Filtrar por idioma
-const summaryEntry = summary.find(entry => entry.id === LANG);
-const worksEntries = works.filter(entry => entry.id.startsWith(LANG + '/'));
-const projectsEntries = projects.filter(entry => entry.id.startsWith(LANG + '/'));
+const [entry, summary, works, projects] = await Promise.all([
+  getEntry('cv', LANG),
+  getEntry('summary', LANG),
+  getCollection('works', ({ id }) => id.startsWith(`${LANG}/`)),
+  getCollection('projects', ({ id }) => id.startsWith(`${LANG}/`)),
+]);
 ---
 ```
-
-## Filtrado por idioma
-
-Para manejar el multilenguaje, los archivos se organizan así:
-- `en.md` / `es.md` para summary
-- `en/archivo.md` / `es/archivo.md` para works y projects
-
-Y se filtran usando:
-```typescript
-// Para summary (archivos directos)
-const summaryEntry = summary.find(entry => entry.id === LANG);
-
-// Para works y projects (subdirectorios)
-const worksEntries = works.filter(entry => entry.id.startsWith(LANG + '/'));
-```
-
-## Ventajas de esta estructura
-
-1. **Separación de responsabilidades**: Cada tipo de contenido tiene su propia colección
-2. **Tipado fuerte**: TypeScript infiere automáticamente los tipos
-3. **Validación automática**: Zod valida el frontmatter de cada archivo
-4. **Escalabilidad**: Fácil agregar nuevos proyectos o trabajos
-5. **Multilenguaje**: Soporte nativo para múltiples idiomas
-6. **Markdown**: Contenido rico con markdown para descripciones detalladas
-7. **Astro 5**: Usa las últimas características de Astro 5 
